@@ -28,5 +28,8 @@ pub enum Error {
   ColorMode(String),
 
   #[error("Parse error: {0}")]
-  Parse(#[from] parse::Error)
+  Parse(#[from] parse::Error),
+
+  #[error("Wallpaper error: {0}")]
+  Wallpaper(#[from] crate::wallpaper::Error)
 }
