@@ -35,6 +35,13 @@ impl Config {
       }
     };
 
+    //|-> Recompute source validity so an API key added to the file takes
+    //|    effect without hand-editing the stored `valid` flag, and so a config
+    //|    written by an older version cannot stay permanently invalid.
+    for source in &mut config.source.sources {
+      source.valid = !source.requires_api_key || source.api_key.is_some();
+    }
+
     //{ Apply color mode from config if it's explicit and differs from system }
     match config.color.mode {
       ColorMode::Light | ColorMode::Dark => {

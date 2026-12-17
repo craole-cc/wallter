@@ -1,13 +1,11 @@
-use wallter::{Error, Result};
+//! Entry point.
+//!
+//! All the work happens in [`wallter::cli`]; `main` only owns the async
+//! runtime, because searching and downloading wallpapers are async.
 
-fn main() -> Result<()> {
-  println!("Welcome to {}!", env!("CARGO_PKG_NAME"));
+use wallter::Result;
 
-  // nightlight::toggle()?;
-  // nightlight::enable()
-  // let config = wallter::config::Config::default();
-  let config = wallter::config::init()?;
-  println!("Config: {config}");
-
-  Ok(())
+#[tokio::main]
+async fn main() -> Result<()> {
+  wallter::cli::run().await
 }

@@ -37,34 +37,30 @@ impl Default for Config {
   /// Creates a new `Config` instance with default values.
   /// By default, it initializes with a common set of wallpaper sources.
   fn default() -> Self {
-    //{ Define default sources directly here, including specific parameters }
-    let wallhaven_source = Source {
-      name: "wallhaven".into(),
+    //{ Build the defaults through `Source::new` so `valid` is derived from
+    //{ `requires_api_key` instead of falling back to the `Default` impl, and
+    //{ enable them: a freshly generated config that silently disables every
+    //{ source is useless. }
+    let wallhaven_source = Source::new(
+      "wallhaven",
       //? base_url is not used by our new API client, so it's empty.
-      base_url: "".into(),
-      requires_api_key: false,
-      wallhaven: Some(Wallhaven {
-        categories: Some((true, true, false)), // General & Anime
-        purity: Some((true, true, false)),     // SFW & Sketchy
-        sorting: Some(Sorting::Random),
-        ..Default::default()
-      }),
+      "",
+      false
+    )
+    .with_wallhaven_params(Wallhaven {
+      categories: Some((true, true, false)), // General & Anime
+      purity: Some((true, true, false)),     // SFW & Sketchy
+      sorting: Some(Sorting::Random),
       ..Default::default()
-    };
+    })
+    .with_enabled(true);
 
-    let unsplash_source = Source {
-      name: "unsplash".into(),
-      base_url: "https://api.unsplash.com/".into(),
-      requires_api_key: true,
-      ..Default::default()
-    };
+    let unsplash_source =
+      Source::new("unsplash", "https://api.unsplash.com/", true)
+        .with_enabled(true);
 
-    let pixabay_source = Source {
-      name: "pixabay".into(),
-      base_url: "https://pixabay.com/api/".into(),
-      requires_api_key: true,
-      ..Default::default()
-    };
+    let pixabay_source = Source::new("pixabay", "https://pixabay.com/api/", true)
+      .with_enabled(true);
 
     let default_sources =
       vec![wallhaven_source, unsplash_source, pixabay_source];

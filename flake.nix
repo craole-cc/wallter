@@ -7,22 +7,19 @@
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs =
-    {
-      self,
-      nixpkgs,
-      rust-overlay,
-      flake-utils,
-    }:
+  outputs = {
+    self,
+    nixpkgs,
+    rust-overlay,
+    flake-utils,
+  }:
     flake-utils.lib.eachDefaultSystem (
-      system:
-      let
-        overlays = [ (import rust-overlay) ];
+      system: let
+        overlays = [(import rust-overlay)];
         pkgs = import nixpkgs {
           inherit system overlays self;
         };
-      in
-      {
+      in {
         devShells.default = pkgs.mkShell {
           # Reduce the build inputs to strict build-time necessities
           buildInputs = with pkgs; [
@@ -59,7 +56,8 @@
           PKG_CONFIG_PATH = "${pkgs.openssl.dev}/lib/pkgconfig";
 
           # 3. Runtime Library Path (Fixes "NoWaylandLib" errors)
-          LD_LIBRARY_PATH = "${pkgs.libxkbcommon}/lib:${pkgs.wayland}/lib:${pkgs.xorg.libX11}/lib:$LD_LIBRARY_PATH";
+          # LD_LIBRARY_PATH = "${pkgs.libxkbcommon}/lib:${pkgs.wayland}/lib:${pkgs.xorg.libX11}/lib:$LD_LIBRARY_PATH";
+          LD_LIBRARY_PATH = "${pkgs.openssl.out}/lib:${pkgs.libxkbcommon}/lib:${pkgs.wayland}/lib:${pkgs.xorg.libX11}/lib:$LD_LIBRARY_PATH";
         };
       }
     );
